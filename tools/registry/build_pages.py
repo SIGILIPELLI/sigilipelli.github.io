@@ -329,12 +329,29 @@ details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px
 
 
 # ------------------------------------------------------------------ about redirect, facts, stats in existing pages
+ALIASES = {  # clean URL -> (page file, title); each alias is noindex and points to the real page
+    'about': ('about.html', 'About Mastery Path'), 'contact': ('contact.html', 'Contact Mastery Path'),
+    'privacy': ('privacy.html', 'Privacy Policy'), 'terms': ('terms.html', 'Terms of Use'),
+    'refunds': ('refunds.html', 'Refund Policy'), 'delivery': ('delivery.html', 'Delivery Policy'),
+    'license': ('license.html', 'License'),
+}
+NOINDEX_UTILITY = ['search/index.html', 'verify/index.html']  # tools, not learning content
+
+
 def about_redirect():
-    out = ROOT / 'about/index.html'
-    out.parent.mkdir(exist_ok=True)
-    out.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>About Mastery Path</title><meta name="robots" content="noindex">'
-                   '<link rel="canonical" href="https://learnmasterypath.com/about.html"><meta http-equiv="refresh" content="0; url=/about.html"></head>'
-                   '<body><p><a href="/about.html">About Mastery Path</a></p></body></html>\n')
+    """Clean-URL aliases (/privacy/, /contact/ ...) so standard policy paths resolve instead of returning 404."""
+    for slug, (target, title) in ALIASES.items():
+        out = ROOT / slug / 'index.html'
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title><meta name="robots" content="noindex">'
+                       f'<link rel="canonical" href="https://learnmasterypath.com/{target}"><meta http-equiv="refresh" content="0; url=/{target}"></head>'
+                       f'<body><p><a href="/{target}">{title}</a></p></body></html>\n')
+    for rel in NOINDEX_UTILITY:  # idempotent: utility pages should not compete with lessons in search
+        f = ROOT / rel
+        if f.exists():
+            h = f.read_text()
+            if 'name="robots"' not in h:
+                f.write_text(h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,follow">', 1))
 
 
 def course_facts():
@@ -401,6 +418,8 @@ def sitemap():
             s = re.sub(rf'(<loc>{re.escape(loc)}</loc><lastmod>)[^<]*', rf'\g<1>{DAY}', s)
         else:
             s = s.replace('</urlset>', f'  <url><loc>{loc}</loc><lastmod>{DAY}</lastmod></url>\n</urlset>')
+    for rel in NOINDEX_UTILITY:  # noindex pages must not be advertised in the sitemap
+        s = re.sub(rf'[ \t]*<url><loc>{re.escape(HUB + rel.replace("index.html", ""))}</loc>[^\n]*\n', '', s)
     p.write_text(s)
 
 
