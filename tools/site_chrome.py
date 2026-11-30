@@ -30,6 +30,8 @@ HEAD = ('<!-- mp-chrome:head -->'
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">'
         '<link rel="stylesheet" href="/assets/site.css?v=3">'
+        '<meta name="google-adsense-account" content="ca-pub-9440969811959397">'
+        '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9440969811959397" crossorigin="anonymous"></script>'
         '<!-- /mp-chrome:head -->')
 
 
